@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres
+    container_name: javalearn-container
+    environment:
+      POSTGRES_USER: martin
+      POSTGRES_PASSWORD: securepassword
+      POSTGRES_DB: javalearn-db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    restart: always
+
+volumes:
+  postgres_data:
