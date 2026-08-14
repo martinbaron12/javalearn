@@ -2,9 +2,9 @@ spring:
   application:
     name: javalearn
   datasource:
-    url: jdbc:postgresql://localhost:5432/javalearn-db
-    username: martin
-    password: securepassword
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/javalearn-db}
+    username: ${DATABASE_USERNAME:martin}
+    password: ${DATABASE_PASSWORD:securepassword}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

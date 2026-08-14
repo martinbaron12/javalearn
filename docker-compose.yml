@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres
+    image: postgres:16-alpine
     container_name: javalearn-container
     environment:
       POSTGRES_USER: martin
@@ -9,7 +9,26 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U martin -d javalearn-db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: javalearn-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/javalearn-db
+      SPRING_DATASOURCE_USERNAME: martin
+      SPRING_DATASOURCE_PASSWORD: securepassword
+    depends_on:
+      db:
+        condition: service_healthy
     restart: always
 
 volumes:
