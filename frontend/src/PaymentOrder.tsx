@@ -1,7 +1,7 @@
-import { useGetPaymentOrderById } from "./api/generated";
+import { useGetAccountById } from "./api/generated";
 
 function PaymentOrder() {
-  const { data: paymentOrder, isLoading, isError } = useGetPaymentOrderById(42);
+  const { data: paymentOrder, isLoading, isError } = useGetAccountById(1);
 
   if (isLoading || !paymentOrder) return <p>Načítavam platobný príkaz...</p>;
   if (isError) return <p style={{ color: "red" }}>Chyba</p>;
