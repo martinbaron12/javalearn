@@ -3,8 +3,8 @@ spring:
     name: javalearn
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/javalearn-db}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    username: ${SPRING_DATASOURCE_USERNAME:martin}
+    password: ${SPRING_DATASOURCE_PASSWORD:securepassword}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
