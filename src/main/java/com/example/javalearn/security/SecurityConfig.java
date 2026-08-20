@@ -13,24 +13,11 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception { // ⚠️ Pridané throws Exception
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        // 1. Povolenie hlavnej stránky a statického obsahu Reactu
-                        .requestMatchers("/", "/index.html", "/static/**", "/*.js", "/*.css", "/*.json", "/*.ico",
-                                "/*.png", "/*.svg", "/assets/**")
-                        .permitAll()
-
-                        // 2. Tvoje verejné API endpointy
-                        .requestMatchers("/api/auth/register", "/api/auth/login", "/error", "/api/auth/profile",
-                                "/healthCheck", "/api/account", "/api/account/**", "/api/paymentOrder", "/api" +
-                                        "/paymentOrder/**")
-                        .permitAll()
-
-                        // 3. Všetko ostatné vyžaduje autentifikáciu
-                        .anyRequest()
-                        .authenticated());
+                .authorizeHttpRequests(auth -> auth.anyRequest()
+                        .permitAll());
 
         return http.build();
     }
