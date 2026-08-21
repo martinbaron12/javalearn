@@ -2,6 +2,7 @@ package com.example.javalearn.service;
 
 import com.example.javalearn.dto.LoginRequestDTO;
 import com.example.javalearn.dto.RegisterRequestDTO;
+import com.example.javalearn.dto.user.RegisterResponseDTO;
 import com.example.javalearn.entity.User;
 import com.example.javalearn.repository.UserRepository;
 import com.example.javalearn.security.JwtService;
@@ -16,12 +17,16 @@ public class UserService {
     private final JwtService jwtService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public User register(RegisterRequestDTO registerRequestDTO) {
+    public RegisterResponseDTO register(RegisterRequestDTO registerRequestDTO) {
         User user = new User();
         user.setUsername(registerRequestDTO.username());
         user.setEmail(registerRequestDTO.email());
         user.setPassword(passwordEncoder.encode(registerRequestDTO.password()));
-        return userRepository.save(user);
+        userRepository.save(user);
+        return RegisterResponseDTO.builder()
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .build();
     }
 
     public String login(LoginRequestDTO loginRequestDTO) {

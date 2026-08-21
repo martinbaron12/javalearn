@@ -2,6 +2,7 @@ package com.example.javalearn.controller;
 
 import com.example.javalearn.dto.LoginRequestDTO;
 import com.example.javalearn.dto.RegisterRequestDTO;
+import com.example.javalearn.dto.user.RegisterResponseDTO;
 import com.example.javalearn.entity.User;
 import com.example.javalearn.security.JwtService;
 import com.example.javalearn.service.UserService;
@@ -18,7 +19,7 @@ public class UserController {
 
     // User Registration
     @PostMapping("/register")
-    public ResponseEntity<User> register(@RequestBody RegisterRequestDTO request) {
+    public ResponseEntity<RegisterResponseDTO> register(@RequestBody RegisterRequestDTO request) {
         return ResponseEntity.ok(userService.register(request));
     }
 
