@@ -20,10 +20,11 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) {
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/register", "/api/auth/login")
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/", "/login", "/register", "/api/auth/register",
+                                "/api/auth" + "/login")
                         .permitAll()
                         .anyRequest()
                         .authenticated())
