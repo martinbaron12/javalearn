@@ -23,8 +23,11 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) {
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/", "/login", "/register", "/api/auth/register",
-                                "/api/auth" + "/login")
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/", "/login", "/register", "/index.html",
+                                "/error",           // Dôležité pre váš CustomErrorController
+                                "/static/**",       // Ak máte statické súbory
+                                "/assets/**",       // Prípadné assety frontendu
+                                "/api/auth/register", "/api/auth/login")
                         .permitAll()
                         .anyRequest()
                         .authenticated())
