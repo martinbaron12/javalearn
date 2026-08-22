@@ -14,7 +14,7 @@ public class JwtService {
         return JWT.create()
                 .withSubject(email)
                 .withIssuedAt(new Date())
-                .withExpiresAt(new Date(System.currentTimeMillis() + 3600000)) // 1 hour expiration
+                .withExpiresAt(new Date(System.currentTimeMillis() + 10000)) // 10 seconds expiration
                 .sign(Algorithm.HMAC256(SECRET));
     }
 
