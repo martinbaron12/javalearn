@@ -19,6 +19,7 @@ public class JwtService {
     }
 
     public String validateTokenAndGetEmail(String token) {
+        System.out.println("Validating token: " + token);
         return JWT.require(Algorithm.HMAC256(SECRET))
                 .build()
                 .verify(token)

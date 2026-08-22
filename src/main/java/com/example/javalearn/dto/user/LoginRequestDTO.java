@@ -1,4 +1,4 @@
-package com.example.javalearn.dto;
+package com.example.javalearn.dto.user;
 
 import lombok.Builder;
 

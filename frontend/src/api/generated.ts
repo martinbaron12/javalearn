@@ -20,6 +20,7 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
+import { customInstance } from "./axios-instance";
 export interface CreateOrUpdatePaymentOrderRequestDTO {
   fromAccountId?: number;
   toAccountId?: number;
@@ -65,17 +66,27 @@ export interface RegisterRequestDTO {
   password?: string;
 }
 
-export interface User {
-  id?: number;
+export interface RegisterResponseDTO {
   username?: string;
   email?: string;
-  password?: string;
 }
 
 export interface LoginRequestDTO {
   email?: string;
   password?: string;
 }
+
+export interface LoginResponseDTO {
+  jwtToken?: string;
+}
+
+export interface UserDTO {
+  id?: number;
+  username?: string;
+  email?: string;
+}
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -112,21 +123,15 @@ export const getGetPaymentOrderByIdUrl = (id: number) => {
 
 export const getPaymentOrderById = async (
   id: number,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<getPaymentOrderByIdResponse> => {
-  const res = await fetch(getGetPaymentOrderByIdUrl(id), {
-    ...options,
-    method: "GET",
-  });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getPaymentOrderByIdResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as getPaymentOrderByIdResponse;
+  return customInstance<getPaymentOrderByIdResponse>(
+    getGetPaymentOrderByIdUrl(id),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
 export const getGetPaymentOrderByIdQueryKey = (id: number) => {
@@ -146,16 +151,16 @@ export const getGetPaymentOrderByIdQueryOptions = <
         TData
       >
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getGetPaymentOrderByIdQueryKey(id);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof getPaymentOrderById>>
-  > = ({ signal }) => getPaymentOrderById(id, { signal, ...fetchOptions });
+  > = ({ signal }) => getPaymentOrderById(id, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -195,7 +200,7 @@ export function useGetPaymentOrderById<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -222,7 +227,7 @@ export function useGetPaymentOrderById<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -241,7 +246,7 @@ export function useGetPaymentOrderById<
         TData
       >
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -261,7 +266,7 @@ export function useGetPaymentOrderById<
         TData
       >
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -295,23 +300,17 @@ export const getUpdatePaymentOrderUrl = (id: number) => {
 export const updatePaymentOrder = async (
   id: number,
   createOrUpdatePaymentOrderRequestDTO: CreateOrUpdatePaymentOrderRequestDTO,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<updatePaymentOrderResponse> => {
-  const res = await fetch(getUpdatePaymentOrderUrl(id), {
-    ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(createOrUpdatePaymentOrderRequestDTO),
-  });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updatePaymentOrderResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as updatePaymentOrderResponse;
+  return customInstance<updatePaymentOrderResponse>(
+    getUpdatePaymentOrderUrl(id),
+    {
+      ...options,
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createOrUpdatePaymentOrderRequestDTO),
+    },
+  );
 };
 
 export const getUpdatePaymentOrderMutationOptions = <
@@ -324,7 +323,7 @@ export const getUpdatePaymentOrderMutationOptions = <
     { id: number; data: CreateOrUpdatePaymentOrderRequestDTO },
     TContext
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof updatePaymentOrder>>,
   TError,
@@ -332,13 +331,13 @@ export const getUpdatePaymentOrderMutationOptions = <
   TContext
 > => {
   const mutationKey = ["updatePaymentOrder"];
-  const { mutation: mutationOptions, fetch: fetchOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, fetch: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof updatePaymentOrder>>,
@@ -346,7 +345,7 @@ export const getUpdatePaymentOrderMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updatePaymentOrder(id, data, fetchOptions);
+    return updatePaymentOrder(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -367,7 +366,7 @@ export const useUpdatePaymentOrder = <TError = unknown, TContext = unknown>(
       { id: number; data: CreateOrUpdatePaymentOrderRequestDTO },
       TContext
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -400,23 +399,15 @@ export const getDeletePaymentOrderByIdUrl = (id: number) => {
 
 export const deletePaymentOrderById = async (
   id: number,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<deletePaymentOrderByIdResponse> => {
-  const res = await fetch(getDeletePaymentOrderByIdUrl(id), {
-    ...options,
-    method: "DELETE",
-  });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deletePaymentOrderByIdResponse["data"] = body
-    ? JSON.parse(body)
-    : undefined;
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as deletePaymentOrderByIdResponse;
+  return customInstance<deletePaymentOrderByIdResponse>(
+    getDeletePaymentOrderByIdUrl(id),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 export const getDeletePaymentOrderByIdMutationOptions = <
@@ -429,7 +420,7 @@ export const getDeletePaymentOrderByIdMutationOptions = <
     { id: number },
     TContext
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof deletePaymentOrderById>>,
   TError,
@@ -437,13 +428,13 @@ export const getDeletePaymentOrderByIdMutationOptions = <
   TContext
 > => {
   const mutationKey = ["deletePaymentOrderById"];
-  const { mutation: mutationOptions, fetch: fetchOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, fetch: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof deletePaymentOrderById>>,
@@ -451,7 +442,7 @@ export const getDeletePaymentOrderByIdMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deletePaymentOrderById(id, fetchOptions);
+    return deletePaymentOrderById(id, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -471,7 +462,7 @@ export const useDeletePaymentOrderById = <TError = unknown, TContext = unknown>(
       { id: number },
       TContext
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -502,21 +493,12 @@ export const getGetAccountByIdUrl = (id: number) => {
 
 export const getAccountById = async (
   id: number,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<getAccountByIdResponse> => {
-  const res = await fetch(getGetAccountByIdUrl(id), {
+  return customInstance<getAccountByIdResponse>(getGetAccountByIdUrl(id), {
     ...options,
     method: "GET",
   });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getAccountByIdResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as getAccountByIdResponse;
 };
 
 export const getGetAccountByIdQueryKey = (id: number) => {
@@ -532,16 +514,16 @@ export const getGetAccountByIdQueryOptions = <
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAccountById>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getGetAccountByIdQueryKey(id);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getAccountById>>> = ({
     signal,
-  }) => getAccountById(id, { signal, ...fetchOptions });
+  }) => getAccountById(id, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -577,7 +559,7 @@ export function useGetAccountById<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -600,7 +582,7 @@ export function useGetAccountById<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -615,7 +597,7 @@ export function useGetAccountById<
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAccountById>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -631,7 +613,7 @@ export function useGetAccountById<
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAccountById>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -664,23 +646,14 @@ export const getUpdateAccountUrl = (id: number) => {
 export const updateAccount = async (
   id: number,
   createOrUpdateAccountRequestDTO: CreateOrUpdateAccountRequestDTO,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<updateAccountResponse> => {
-  const res = await fetch(getUpdateAccountUrl(id), {
+  return customInstance<updateAccountResponse>(getUpdateAccountUrl(id), {
     ...options,
     method: "PUT",
     headers: { "Content-Type": "application/json", ...options?.headers },
     body: JSON.stringify(createOrUpdateAccountRequestDTO),
   });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateAccountResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as updateAccountResponse;
 };
 
 export const getUpdateAccountMutationOptions = <
@@ -693,7 +666,7 @@ export const getUpdateAccountMutationOptions = <
     { id: number; data: CreateOrUpdateAccountRequestDTO },
     TContext
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof updateAccount>>,
   TError,
@@ -701,13 +674,13 @@ export const getUpdateAccountMutationOptions = <
   TContext
 > => {
   const mutationKey = ["updateAccount"];
-  const { mutation: mutationOptions, fetch: fetchOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, fetch: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof updateAccount>>,
@@ -715,7 +688,7 @@ export const getUpdateAccountMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateAccount(id, data, fetchOptions);
+    return updateAccount(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -735,7 +708,7 @@ export const useUpdateAccount = <TError = unknown, TContext = unknown>(
       { id: number; data: CreateOrUpdateAccountRequestDTO },
       TContext
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -763,23 +736,15 @@ export const getDeleteAccountByIdUrl = (id: number) => {
 
 export const deleteAccountById = async (
   id: number,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<deleteAccountByIdResponse> => {
-  const res = await fetch(getDeleteAccountByIdUrl(id), {
-    ...options,
-    method: "DELETE",
-  });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteAccountByIdResponse["data"] = body
-    ? JSON.parse(body)
-    : undefined;
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as deleteAccountByIdResponse;
+  return customInstance<deleteAccountByIdResponse>(
+    getDeleteAccountByIdUrl(id),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 export const getDeleteAccountByIdMutationOptions = <
@@ -792,7 +757,7 @@ export const getDeleteAccountByIdMutationOptions = <
     { id: number },
     TContext
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof deleteAccountById>>,
   TError,
@@ -800,13 +765,13 @@ export const getDeleteAccountByIdMutationOptions = <
   TContext
 > => {
   const mutationKey = ["deleteAccountById"];
-  const { mutation: mutationOptions, fetch: fetchOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, fetch: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof deleteAccountById>>,
@@ -814,7 +779,7 @@ export const getDeleteAccountByIdMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteAccountById(id, fetchOptions);
+    return deleteAccountById(id, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -834,7 +799,7 @@ export const useDeleteAccountById = <TError = unknown, TContext = unknown>(
       { id: number },
       TContext
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -863,23 +828,17 @@ export const getCreatePaymentOrderUrl = () => {
 
 export const createPaymentOrder = async (
   createOrUpdatePaymentOrderRequestDTO: CreateOrUpdatePaymentOrderRequestDTO,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<createPaymentOrderResponse> => {
-  const res = await fetch(getCreatePaymentOrderUrl(), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(createOrUpdatePaymentOrderRequestDTO),
-  });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createPaymentOrderResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as createPaymentOrderResponse;
+  return customInstance<createPaymentOrderResponse>(
+    getCreatePaymentOrderUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createOrUpdatePaymentOrderRequestDTO),
+    },
+  );
 };
 
 export const getCreatePaymentOrderMutationOptions = <
@@ -892,7 +851,7 @@ export const getCreatePaymentOrderMutationOptions = <
     { data: CreateOrUpdatePaymentOrderRequestDTO },
     TContext
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof createPaymentOrder>>,
   TError,
@@ -900,13 +859,13 @@ export const getCreatePaymentOrderMutationOptions = <
   TContext
 > => {
   const mutationKey = ["createPaymentOrder"];
-  const { mutation: mutationOptions, fetch: fetchOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, fetch: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof createPaymentOrder>>,
@@ -914,7 +873,7 @@ export const getCreatePaymentOrderMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createPaymentOrder(data, fetchOptions);
+    return createPaymentOrder(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -935,7 +894,7 @@ export const useCreatePaymentOrder = <TError = unknown, TContext = unknown>(
       { data: CreateOrUpdatePaymentOrderRequestDTO },
       TContext
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -951,7 +910,7 @@ export const useCreatePaymentOrder = <TError = unknown, TContext = unknown>(
 };
 
 export type registerResponse200 = {
-  data: User;
+  data: RegisterResponseDTO;
   status: 200;
 };
 
@@ -966,19 +925,14 @@ export const getRegisterUrl = () => {
 
 export const register = async (
   registerRequestDTO: RegisterRequestDTO,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<registerResponse> => {
-  const res = await fetch(getRegisterUrl(), {
+  return customInstance<registerResponse>(getRegisterUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },
     body: JSON.stringify(registerRequestDTO),
   });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: registerResponse["data"] = body !== null ? body : "";
-  return { data, status: res.status, headers: res.headers } as registerResponse;
 };
 
 export const getRegisterMutationOptions = <
@@ -991,7 +945,7 @@ export const getRegisterMutationOptions = <
     { data: RegisterRequestDTO },
     TContext
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof register>>,
   TError,
@@ -999,13 +953,13 @@ export const getRegisterMutationOptions = <
   TContext
 > => {
   const mutationKey = ["register"];
-  const { mutation: mutationOptions, fetch: fetchOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, fetch: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof register>>,
@@ -1013,7 +967,7 @@ export const getRegisterMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return register(data, fetchOptions);
+    return register(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -1033,7 +987,7 @@ export const useRegister = <TError = unknown, TContext = unknown>(
       { data: RegisterRequestDTO },
       TContext
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -1046,7 +1000,7 @@ export const useRegister = <TError = unknown, TContext = unknown>(
 };
 
 export type loginResponse200 = {
-  data: string;
+  data: LoginResponseDTO;
   status: 200;
 };
 
@@ -1061,19 +1015,14 @@ export const getLoginUrl = () => {
 
 export const login = async (
   loginRequestDTO: LoginRequestDTO,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<loginResponse> => {
-  const res = await fetch(getLoginUrl(), {
+  return customInstance<loginResponse>(getLoginUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },
     body: JSON.stringify(loginRequestDTO),
   });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: loginResponse["data"] = body !== null ? body : "";
-  return { data, status: res.status, headers: res.headers } as loginResponse;
 };
 
 export const getLoginMutationOptions = <
@@ -1086,7 +1035,7 @@ export const getLoginMutationOptions = <
     { data: LoginRequestDTO },
     TContext
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof login>>,
   TError,
@@ -1094,13 +1043,13 @@ export const getLoginMutationOptions = <
   TContext
 > => {
   const mutationKey = ["login"];
-  const { mutation: mutationOptions, fetch: fetchOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, fetch: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof login>>,
@@ -1108,7 +1057,7 @@ export const getLoginMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return login(data, fetchOptions);
+    return login(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -1128,7 +1077,7 @@ export const useLogin = <TError = unknown, TContext = unknown>(
       { data: LoginRequestDTO },
       TContext
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -1155,21 +1104,12 @@ export const getGetAllAccountsUrl = () => {
 };
 
 export const getAllAccounts = async (
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<getAllAccountsResponse> => {
-  const res = await fetch(getGetAllAccountsUrl(), {
+  return customInstance<getAllAccountsResponse>(getGetAllAccountsUrl(), {
     ...options,
     method: "GET",
   });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getAllAccountsResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as getAllAccountsResponse;
 };
 
 export const getGetAllAccountsQueryKey = () => {
@@ -1183,15 +1123,15 @@ export const getGetAllAccountsQueryOptions = <
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getAllAccounts>>, TError, TData>
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }) => {
-  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getGetAllAccountsQueryKey();
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getAllAccounts>>> = ({
     signal,
-  }) => getAllAccounts({ signal, ...fetchOptions });
+  }) => getAllAccounts({ signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getAllAccounts>>,
@@ -1221,7 +1161,7 @@ export function useGetAllAccounts<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -1243,7 +1183,7 @@ export function useGetAllAccounts<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1257,7 +1197,7 @@ export function useGetAllAccounts<
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAllAccounts>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1272,7 +1212,7 @@ export function useGetAllAccounts<
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAllAccounts>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1304,23 +1244,14 @@ export const getCreateAccountUrl = () => {
 
 export const createAccount = async (
   createOrUpdateAccountRequestDTO: CreateOrUpdateAccountRequestDTO,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<createAccountResponse> => {
-  const res = await fetch(getCreateAccountUrl(), {
+  return customInstance<createAccountResponse>(getCreateAccountUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },
     body: JSON.stringify(createOrUpdateAccountRequestDTO),
   });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createAccountResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as createAccountResponse;
 };
 
 export const getCreateAccountMutationOptions = <
@@ -1333,7 +1264,7 @@ export const getCreateAccountMutationOptions = <
     { data: CreateOrUpdateAccountRequestDTO },
     TContext
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof createAccount>>,
   TError,
@@ -1341,13 +1272,13 @@ export const getCreateAccountMutationOptions = <
   TContext
 > => {
   const mutationKey = ["createAccount"];
-  const { mutation: mutationOptions, fetch: fetchOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, fetch: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof createAccount>>,
@@ -1355,7 +1286,7 @@ export const getCreateAccountMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createAccount(data, fetchOptions);
+    return createAccount(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -1375,7 +1306,7 @@ export const useCreateAccount = <TError = unknown, TContext = unknown>(
       { data: CreateOrUpdateAccountRequestDTO },
       TContext
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -1402,21 +1333,12 @@ export const getHealthCheckUrl = () => {
 };
 
 export const healthCheck = async (
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<healthCheckResponse> => {
-  const res = await fetch(getHealthCheckUrl(), {
+  return customInstance<healthCheckResponse>(getHealthCheckUrl(), {
     ...options,
     method: "GET",
   });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: healthCheckResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as healthCheckResponse;
 };
 
 export const getHealthCheckQueryKey = () => {
@@ -1430,15 +1352,15 @@ export const getHealthCheckQueryOptions = <
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }) => {
-  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({
     signal,
-  }) => healthCheck({ signal, ...fetchOptions });
+  }) => healthCheck({ signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof healthCheck>>,
@@ -1468,7 +1390,7 @@ export function useHealthCheck<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -1490,7 +1412,7 @@ export function useHealthCheck<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1504,7 +1426,7 @@ export function useHealthCheck<
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1519,7 +1441,7 @@ export function useHealthCheck<
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1536,7 +1458,7 @@ export function useHealthCheck<
 }
 
 export type getProfileResponse200 = {
-  data: User;
+  data: UserDTO;
   status: 200;
 };
 
@@ -1550,21 +1472,12 @@ export const getGetProfileUrl = () => {
 };
 
 export const getProfile = async (
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<getProfileResponse> => {
-  const res = await fetch(getGetProfileUrl(), {
+  return customInstance<getProfileResponse>(getGetProfileUrl(), {
     ...options,
     method: "GET",
   });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getProfileResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as getProfileResponse;
 };
 
 export const getGetProfileQueryKey = () => {
@@ -1578,15 +1491,15 @@ export const getGetProfileQueryOptions = <
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>
   >;
-  fetch?: RequestInit;
+  request?: SecondParameter<typeof customInstance>;
 }) => {
-  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getGetProfileQueryKey();
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfile>>> = ({
     signal,
-  }) => getProfile({ signal, ...fetchOptions });
+  }) => getProfile({ signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getProfile>>,
@@ -1616,7 +1529,7 @@ export function useGetProfile<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -1638,7 +1551,7 @@ export function useGetProfile<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1652,7 +1565,7 @@ export function useGetProfile<
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1667,7 +1580,7 @@ export function useGetProfile<
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1700,21 +1613,15 @@ export const getGetAccountsByOwnerIdUrl = (ownerId: number) => {
 
 export const getAccountsByOwnerId = async (
   ownerId: number,
-  options?: RequestInit,
+  options?: Parameters<typeof customInstance>[1],
 ): Promise<getAccountsByOwnerIdResponse> => {
-  const res = await fetch(getGetAccountsByOwnerIdUrl(ownerId), {
-    ...options,
-    method: "GET",
-  });
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getAccountsByOwnerIdResponse["data"] = body !== null ? body : "";
-  return {
-    data,
-    status: res.status,
-    headers: res.headers,
-  } as getAccountsByOwnerIdResponse;
+  return customInstance<getAccountsByOwnerIdResponse>(
+    getGetAccountsByOwnerIdUrl(ownerId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
 export const getGetAccountsByOwnerIdQueryKey = (ownerId: number) => {
@@ -1734,10 +1641,10 @@ export const getGetAccountsByOwnerIdQueryOptions = <
         TData
       >
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getGetAccountsByOwnerIdQueryKey(ownerId);
@@ -1745,7 +1652,7 @@ export const getGetAccountsByOwnerIdQueryOptions = <
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof getAccountsByOwnerId>>
   > = ({ signal }) =>
-    getAccountsByOwnerId(ownerId, { signal, ...fetchOptions });
+    getAccountsByOwnerId(ownerId, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -1785,7 +1692,7 @@ export function useGetAccountsByOwnerId<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -1812,7 +1719,7 @@ export function useGetAccountsByOwnerId<
         >,
         "initialData"
       >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1831,7 +1738,7 @@ export function useGetAccountsByOwnerId<
         TData
       >
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1851,7 +1758,7 @@ export function useGetAccountsByOwnerId<
         TData
       >
     >;
-    fetch?: RequestInit;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {

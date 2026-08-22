@@ -27,7 +27,8 @@ public class SecurityConfig {
                                 "/error",           // Dôležité pre váš CustomErrorController
                                 "/static/**",       // Ak máte statické súbory
                                 "/assets/**",       // Prípadné assety frontendu
-                                "/api/auth/register", "/api/auth/login")
+                                "/api/auth/register", "/api/auth/login", "/v3/api-docs/**", "/swagger-ui/**",
+                                "/swagger-ui.html")
                         .permitAll()
                         .anyRequest()
                         .authenticated())

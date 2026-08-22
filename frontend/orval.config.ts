@@ -8,8 +8,11 @@ export default defineConfig({
     output: {
       target: "./src/api/generated.ts",
       client: "react-query",
-      baseUrl: "",
       override: {
+        mutator: {
+          path: "./src/api/axios-instance.ts",
+          name: "customInstance",
+        },
         useDates: true,
       },
     },

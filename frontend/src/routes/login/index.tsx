@@ -21,6 +21,7 @@ function LoginPage() {
     try {
       // Predpokladáme, že login(form) vracia objekt, ktorý už obsahuje dáta (napr. token)
       const response = await login(form);
+      console.log(response.data, "response from login API");
 
       // Ak funkcia vracia priamo dáta v response.data alebo response:
       // Záleží, aký klient sa generuje (napr. axios-based klient vrací .data)
@@ -31,7 +32,11 @@ function LoginPage() {
       }
 
       // Uloženie tokenu (podľa toho, čo backend posiela, napr. data.token)
-      // localStorage.setItem("token", data.token);
+      localStorage.setItem("token", data.jwtToken ?? "");
+      console.log(
+        "Prihlásenie úspešné, token uložený do localStorage:",
+        data.jwtToken,
+      );
 
       navigate({ to: "/" });
     } catch (err) {
