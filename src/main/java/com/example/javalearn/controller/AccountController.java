@@ -4,6 +4,7 @@ import com.example.javalearn.dto.account.AccountResponseDTO;
 import com.example.javalearn.dto.account.CreateOrUpdateAccountRequestDTO;
 import com.example.javalearn.service.AccountService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,7 +28,8 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountResponseDTO> createAccount(@RequestBody CreateOrUpdateAccountRequestDTO createAccountRequestDTO) {
-        return ResponseEntity.ok(accountService.createAccount(createAccountRequestDTO));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(accountService.createAccount(createAccountRequestDTO));
     }
 
     @DeleteMapping("/{id}")
