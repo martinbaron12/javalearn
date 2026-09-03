@@ -20,12 +20,14 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import { customInstance } from "./axios-instance";
+import * as axios from "axios";
+import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
+
 export interface CreateOrUpdatePaymentOrderRequestDTO {
   fromAccountId?: number;
   toAccountId?: number;
   amount?: number;
-  valueDate?: Date;
+  valueDate?: string;
 }
 
 export type PaymentOrderResponseDTOStatus =
@@ -44,8 +46,8 @@ export interface PaymentOrderResponseDTO {
   fromAccountId?: number;
   toAccountId?: number;
   amount?: number;
-  valueDate?: Date;
-  createdTimestamp?: Date;
+  valueDate?: string;
+  createdTimestamp?: string;
   status?: PaymentOrderResponseDTOStatus;
 }
 
@@ -86,8 +88,6 @@ export interface UserDTO {
   email?: string;
 }
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
 const withQueryKey = <T extends object, K>(
   query: T,
   queryKey: K,
@@ -106,32 +106,11 @@ const withQueryKey = <T extends object, K>(
   return result;
 };
 
-export type getPaymentOrderByIdResponse200 = {
-  data: PaymentOrderResponseDTO;
-  status: 200;
-};
-
-export type getPaymentOrderByIdResponseSuccess =
-  getPaymentOrderByIdResponse200 & {
-    headers: Headers;
-  };
-export type getPaymentOrderByIdResponse = getPaymentOrderByIdResponseSuccess;
-
-export const getGetPaymentOrderByIdUrl = (id: number) => {
-  return `/api/paymentOrder/${id}`;
-};
-
-export const getPaymentOrderById = async (
+export const getPaymentOrderById = (
   id: number,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<getPaymentOrderByIdResponse> => {
-  return customInstance<getPaymentOrderByIdResponse>(
-    getGetPaymentOrderByIdUrl(id),
-    {
-      ...options,
-      method: "GET",
-    },
-  );
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<PaymentOrderResponseDTO>> => {
+  return axios.default.get(`/api/paymentOrder/${id}`, options);
 };
 
 export const getGetPaymentOrderByIdQueryKey = (id: number) => {
@@ -140,7 +119,7 @@ export const getGetPaymentOrderByIdQueryKey = (id: number) => {
 
 export const getGetPaymentOrderByIdQueryOptions = <
   TData = Awaited<ReturnType<typeof getPaymentOrderById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options?: {
@@ -151,16 +130,16 @@ export const getGetPaymentOrderByIdQueryOptions = <
         TData
       >
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getGetPaymentOrderByIdQueryKey(id);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof getPaymentOrderById>>
-  > = ({ signal }) => getPaymentOrderById(id, { signal, ...requestOptions });
+  > = ({ signal }) => getPaymentOrderById(id, { signal, ...axiosOptions });
 
   return {
     queryKey,
@@ -177,11 +156,11 @@ export const getGetPaymentOrderByIdQueryOptions = <
 export type GetPaymentOrderByIdQueryResult = NonNullable<
   Awaited<ReturnType<typeof getPaymentOrderById>>
 >;
-export type GetPaymentOrderByIdQueryError = unknown;
+export type GetPaymentOrderByIdQueryError = AxiosError<unknown>;
 
 export function useGetPaymentOrderById<
   TData = Awaited<ReturnType<typeof getPaymentOrderById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options: {
@@ -200,7 +179,7 @@ export function useGetPaymentOrderById<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -208,7 +187,7 @@ export function useGetPaymentOrderById<
 };
 export function useGetPaymentOrderById<
   TData = Awaited<ReturnType<typeof getPaymentOrderById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options?: {
@@ -227,7 +206,7 @@ export function useGetPaymentOrderById<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -235,7 +214,7 @@ export function useGetPaymentOrderById<
 };
 export function useGetPaymentOrderById<
   TData = Awaited<ReturnType<typeof getPaymentOrderById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options?: {
@@ -246,7 +225,7 @@ export function useGetPaymentOrderById<
         TData
       >
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -255,7 +234,7 @@ export function useGetPaymentOrderById<
 
 export function useGetPaymentOrderById<
   TData = Awaited<ReturnType<typeof getPaymentOrderById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options?: {
@@ -266,7 +245,7 @@ export function useGetPaymentOrderById<
         TData
       >
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -282,39 +261,20 @@ export function useGetPaymentOrderById<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type updatePaymentOrderResponse200 = {
-  data: PaymentOrderResponseDTO;
-  status: 200;
-};
-
-export type updatePaymentOrderResponseSuccess =
-  updatePaymentOrderResponse200 & {
-    headers: Headers;
-  };
-export type updatePaymentOrderResponse = updatePaymentOrderResponseSuccess;
-
-export const getUpdatePaymentOrderUrl = (id: number) => {
-  return `/api/paymentOrder/${id}`;
-};
-
-export const updatePaymentOrder = async (
+export const updatePaymentOrder = (
   id: number,
   createOrUpdatePaymentOrderRequestDTO: CreateOrUpdatePaymentOrderRequestDTO,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<updatePaymentOrderResponse> => {
-  return customInstance<updatePaymentOrderResponse>(
-    getUpdatePaymentOrderUrl(id),
-    {
-      ...options,
-      method: "PUT",
-      headers: { "Content-Type": "application/json", ...options?.headers },
-      body: JSON.stringify(createOrUpdatePaymentOrderRequestDTO),
-    },
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<PaymentOrderResponseDTO>> => {
+  return axios.default.put(
+    `/api/paymentOrder/${id}`,
+    createOrUpdatePaymentOrderRequestDTO,
+    options,
   );
 };
 
 export const getUpdatePaymentOrderMutationOptions = <
-  TError = unknown,
+  TError = AxiosError<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -323,7 +283,7 @@ export const getUpdatePaymentOrderMutationOptions = <
     { id: number; data: CreateOrUpdatePaymentOrderRequestDTO },
     TContext
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof updatePaymentOrder>>,
   TError,
@@ -331,13 +291,13 @@ export const getUpdatePaymentOrderMutationOptions = <
   TContext
 > => {
   const mutationKey = ["updatePaymentOrder"];
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions, axios: axiosOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey }, axios: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof updatePaymentOrder>>,
@@ -345,7 +305,7 @@ export const getUpdatePaymentOrderMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updatePaymentOrder(id, data, requestOptions);
+    return updatePaymentOrder(id, data, axiosOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -356,9 +316,12 @@ export type UpdatePaymentOrderMutationResult = NonNullable<
 >;
 export type UpdatePaymentOrderMutationBody =
   CreateOrUpdatePaymentOrderRequestDTO;
-export type UpdatePaymentOrderMutationError = unknown;
+export type UpdatePaymentOrderMutationError = AxiosError<unknown>;
 
-export const useUpdatePaymentOrder = <TError = unknown, TContext = unknown>(
+export const useUpdatePaymentOrder = <
+  TError = AxiosError<unknown>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updatePaymentOrder>>,
@@ -366,7 +329,7 @@ export const useUpdatePaymentOrder = <TError = unknown, TContext = unknown>(
       { id: number; data: CreateOrUpdatePaymentOrderRequestDTO },
       TContext
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -381,37 +344,15 @@ export const useUpdatePaymentOrder = <TError = unknown, TContext = unknown>(
   );
 };
 
-export type deletePaymentOrderByIdResponse200 = {
-  data: void;
-  status: 200;
-};
-
-export type deletePaymentOrderByIdResponseSuccess =
-  deletePaymentOrderByIdResponse200 & {
-    headers: Headers;
-  };
-export type deletePaymentOrderByIdResponse =
-  deletePaymentOrderByIdResponseSuccess;
-
-export const getDeletePaymentOrderByIdUrl = (id: number) => {
-  return `/api/paymentOrder/${id}`;
-};
-
-export const deletePaymentOrderById = async (
+export const deletePaymentOrderById = (
   id: number,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<deletePaymentOrderByIdResponse> => {
-  return customInstance<deletePaymentOrderByIdResponse>(
-    getDeletePaymentOrderByIdUrl(id),
-    {
-      ...options,
-      method: "DELETE",
-    },
-  );
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<void>> => {
+  return axios.default.delete(`/api/paymentOrder/${id}`, options);
 };
 
 export const getDeletePaymentOrderByIdMutationOptions = <
-  TError = unknown,
+  TError = AxiosError<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -420,7 +361,7 @@ export const getDeletePaymentOrderByIdMutationOptions = <
     { id: number },
     TContext
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof deletePaymentOrderById>>,
   TError,
@@ -428,13 +369,13 @@ export const getDeletePaymentOrderByIdMutationOptions = <
   TContext
 > => {
   const mutationKey = ["deletePaymentOrderById"];
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions, axios: axiosOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey }, axios: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof deletePaymentOrderById>>,
@@ -442,7 +383,7 @@ export const getDeletePaymentOrderByIdMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deletePaymentOrderById(id, requestOptions);
+    return deletePaymentOrderById(id, axiosOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -452,9 +393,12 @@ export type DeletePaymentOrderByIdMutationResult = NonNullable<
   Awaited<ReturnType<typeof deletePaymentOrderById>>
 >;
 
-export type DeletePaymentOrderByIdMutationError = unknown;
+export type DeletePaymentOrderByIdMutationError = AxiosError<unknown>;
 
-export const useDeletePaymentOrderById = <TError = unknown, TContext = unknown>(
+export const useDeletePaymentOrderById = <
+  TError = AxiosError<unknown>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deletePaymentOrderById>>,
@@ -462,7 +406,7 @@ export const useDeletePaymentOrderById = <TError = unknown, TContext = unknown>(
       { id: number },
       TContext
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -477,28 +421,11 @@ export const useDeletePaymentOrderById = <TError = unknown, TContext = unknown>(
   );
 };
 
-export type getAccountByIdResponse200 = {
-  data: AccountResponseDTO;
-  status: 200;
-};
-
-export type getAccountByIdResponseSuccess = getAccountByIdResponse200 & {
-  headers: Headers;
-};
-export type getAccountByIdResponse = getAccountByIdResponseSuccess;
-
-export const getGetAccountByIdUrl = (id: number) => {
-  return `/api/account/${id}`;
-};
-
-export const getAccountById = async (
+export const getAccountById = (
   id: number,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<getAccountByIdResponse> => {
-  return customInstance<getAccountByIdResponse>(getGetAccountByIdUrl(id), {
-    ...options,
-    method: "GET",
-  });
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<AccountResponseDTO>> => {
+  return axios.default.get(`/api/account/${id}`, options);
 };
 
 export const getGetAccountByIdQueryKey = (id: number) => {
@@ -507,23 +434,23 @@ export const getGetAccountByIdQueryKey = (id: number) => {
 
 export const getGetAccountByIdQueryOptions = <
   TData = Awaited<ReturnType<typeof getAccountById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAccountById>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getGetAccountByIdQueryKey(id);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getAccountById>>> = ({
     signal,
-  }) => getAccountById(id, { signal, ...requestOptions });
+  }) => getAccountById(id, { signal, ...axiosOptions });
 
   return {
     queryKey,
@@ -540,11 +467,11 @@ export const getGetAccountByIdQueryOptions = <
 export type GetAccountByIdQueryResult = NonNullable<
   Awaited<ReturnType<typeof getAccountById>>
 >;
-export type GetAccountByIdQueryError = unknown;
+export type GetAccountByIdQueryError = AxiosError<unknown>;
 
 export function useGetAccountById<
   TData = Awaited<ReturnType<typeof getAccountById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options: {
@@ -559,7 +486,7 @@ export function useGetAccountById<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -567,7 +494,7 @@ export function useGetAccountById<
 };
 export function useGetAccountById<
   TData = Awaited<ReturnType<typeof getAccountById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options?: {
@@ -582,7 +509,7 @@ export function useGetAccountById<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -590,14 +517,14 @@ export function useGetAccountById<
 };
 export function useGetAccountById<
   TData = Awaited<ReturnType<typeof getAccountById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAccountById>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -606,14 +533,14 @@ export function useGetAccountById<
 
 export function useGetAccountById<
   TData = Awaited<ReturnType<typeof getAccountById>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   id: number,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAccountById>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -629,35 +556,20 @@ export function useGetAccountById<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type updateAccountResponse200 = {
-  data: AccountResponseDTO;
-  status: 200;
-};
-
-export type updateAccountResponseSuccess = updateAccountResponse200 & {
-  headers: Headers;
-};
-export type updateAccountResponse = updateAccountResponseSuccess;
-
-export const getUpdateAccountUrl = (id: number) => {
-  return `/api/account/${id}`;
-};
-
-export const updateAccount = async (
+export const updateAccount = (
   id: number,
   createOrUpdateAccountRequestDTO: CreateOrUpdateAccountRequestDTO,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<updateAccountResponse> => {
-  return customInstance<updateAccountResponse>(getUpdateAccountUrl(id), {
-    ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(createOrUpdateAccountRequestDTO),
-  });
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<AccountResponseDTO>> => {
+  return axios.default.put(
+    `/api/account/${id}`,
+    createOrUpdateAccountRequestDTO,
+    options,
+  );
 };
 
 export const getUpdateAccountMutationOptions = <
-  TError = unknown,
+  TError = AxiosError<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -666,7 +578,7 @@ export const getUpdateAccountMutationOptions = <
     { id: number; data: CreateOrUpdateAccountRequestDTO },
     TContext
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof updateAccount>>,
   TError,
@@ -674,13 +586,13 @@ export const getUpdateAccountMutationOptions = <
   TContext
 > => {
   const mutationKey = ["updateAccount"];
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions, axios: axiosOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey }, axios: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof updateAccount>>,
@@ -688,7 +600,7 @@ export const getUpdateAccountMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateAccount(id, data, requestOptions);
+    return updateAccount(id, data, axiosOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -698,9 +610,12 @@ export type UpdateAccountMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateAccount>>
 >;
 export type UpdateAccountMutationBody = CreateOrUpdateAccountRequestDTO;
-export type UpdateAccountMutationError = unknown;
+export type UpdateAccountMutationError = AxiosError<unknown>;
 
-export const useUpdateAccount = <TError = unknown, TContext = unknown>(
+export const useUpdateAccount = <
+  TError = AxiosError<unknown>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateAccount>>,
@@ -708,7 +623,7 @@ export const useUpdateAccount = <TError = unknown, TContext = unknown>(
       { id: number; data: CreateOrUpdateAccountRequestDTO },
       TContext
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -720,35 +635,15 @@ export const useUpdateAccount = <TError = unknown, TContext = unknown>(
   return useMutation(getUpdateAccountMutationOptions(options), queryClient);
 };
 
-export type deleteAccountByIdResponse200 = {
-  data: void;
-  status: 200;
-};
-
-export type deleteAccountByIdResponseSuccess = deleteAccountByIdResponse200 & {
-  headers: Headers;
-};
-export type deleteAccountByIdResponse = deleteAccountByIdResponseSuccess;
-
-export const getDeleteAccountByIdUrl = (id: number) => {
-  return `/api/account/${id}`;
-};
-
-export const deleteAccountById = async (
+export const deleteAccountById = (
   id: number,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<deleteAccountByIdResponse> => {
-  return customInstance<deleteAccountByIdResponse>(
-    getDeleteAccountByIdUrl(id),
-    {
-      ...options,
-      method: "DELETE",
-    },
-  );
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<void>> => {
+  return axios.default.delete(`/api/account/${id}`, options);
 };
 
 export const getDeleteAccountByIdMutationOptions = <
-  TError = unknown,
+  TError = AxiosError<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -757,7 +652,7 @@ export const getDeleteAccountByIdMutationOptions = <
     { id: number },
     TContext
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof deleteAccountById>>,
   TError,
@@ -765,13 +660,13 @@ export const getDeleteAccountByIdMutationOptions = <
   TContext
 > => {
   const mutationKey = ["deleteAccountById"];
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions, axios: axiosOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey }, axios: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof deleteAccountById>>,
@@ -779,7 +674,7 @@ export const getDeleteAccountByIdMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteAccountById(id, requestOptions);
+    return deleteAccountById(id, axiosOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -789,9 +684,12 @@ export type DeleteAccountByIdMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteAccountById>>
 >;
 
-export type DeleteAccountByIdMutationError = unknown;
+export type DeleteAccountByIdMutationError = AxiosError<unknown>;
 
-export const useDeleteAccountById = <TError = unknown, TContext = unknown>(
+export const useDeleteAccountById = <
+  TError = AxiosError<unknown>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteAccountById>>,
@@ -799,7 +697,7 @@ export const useDeleteAccountById = <TError = unknown, TContext = unknown>(
       { id: number },
       TContext
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -811,38 +709,19 @@ export const useDeleteAccountById = <TError = unknown, TContext = unknown>(
   return useMutation(getDeleteAccountByIdMutationOptions(options), queryClient);
 };
 
-export type createPaymentOrderResponse200 = {
-  data: PaymentOrderResponseDTO;
-  status: 200;
-};
-
-export type createPaymentOrderResponseSuccess =
-  createPaymentOrderResponse200 & {
-    headers: Headers;
-  };
-export type createPaymentOrderResponse = createPaymentOrderResponseSuccess;
-
-export const getCreatePaymentOrderUrl = () => {
-  return `/api/paymentOrder`;
-};
-
-export const createPaymentOrder = async (
+export const createPaymentOrder = (
   createOrUpdatePaymentOrderRequestDTO: CreateOrUpdatePaymentOrderRequestDTO,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<createPaymentOrderResponse> => {
-  return customInstance<createPaymentOrderResponse>(
-    getCreatePaymentOrderUrl(),
-    {
-      ...options,
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...options?.headers },
-      body: JSON.stringify(createOrUpdatePaymentOrderRequestDTO),
-    },
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<PaymentOrderResponseDTO>> => {
+  return axios.default.post(
+    `/api/paymentOrder`,
+    createOrUpdatePaymentOrderRequestDTO,
+    options,
   );
 };
 
 export const getCreatePaymentOrderMutationOptions = <
-  TError = unknown,
+  TError = AxiosError<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -851,7 +730,7 @@ export const getCreatePaymentOrderMutationOptions = <
     { data: CreateOrUpdatePaymentOrderRequestDTO },
     TContext
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof createPaymentOrder>>,
   TError,
@@ -859,13 +738,13 @@ export const getCreatePaymentOrderMutationOptions = <
   TContext
 > => {
   const mutationKey = ["createPaymentOrder"];
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions, axios: axiosOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey }, axios: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof createPaymentOrder>>,
@@ -873,7 +752,7 @@ export const getCreatePaymentOrderMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createPaymentOrder(data, requestOptions);
+    return createPaymentOrder(data, axiosOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -884,9 +763,12 @@ export type CreatePaymentOrderMutationResult = NonNullable<
 >;
 export type CreatePaymentOrderMutationBody =
   CreateOrUpdatePaymentOrderRequestDTO;
-export type CreatePaymentOrderMutationError = unknown;
+export type CreatePaymentOrderMutationError = AxiosError<unknown>;
 
-export const useCreatePaymentOrder = <TError = unknown, TContext = unknown>(
+export const useCreatePaymentOrder = <
+  TError = AxiosError<unknown>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createPaymentOrder>>,
@@ -894,7 +776,7 @@ export const useCreatePaymentOrder = <TError = unknown, TContext = unknown>(
       { data: CreateOrUpdatePaymentOrderRequestDTO },
       TContext
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -909,34 +791,15 @@ export const useCreatePaymentOrder = <TError = unknown, TContext = unknown>(
   );
 };
 
-export type registerResponse200 = {
-  data: RegisterResponseDTO;
-  status: 200;
-};
-
-export type registerResponseSuccess = registerResponse200 & {
-  headers: Headers;
-};
-export type registerResponse = registerResponseSuccess;
-
-export const getRegisterUrl = () => {
-  return `/api/auth/register`;
-};
-
-export const register = async (
+export const register = (
   registerRequestDTO: RegisterRequestDTO,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<registerResponse> => {
-  return customInstance<registerResponse>(getRegisterUrl(), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(registerRequestDTO),
-  });
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<RegisterResponseDTO>> => {
+  return axios.default.post(`/api/auth/register`, registerRequestDTO, options);
 };
 
 export const getRegisterMutationOptions = <
-  TError = unknown,
+  TError = AxiosError<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -945,7 +808,7 @@ export const getRegisterMutationOptions = <
     { data: RegisterRequestDTO },
     TContext
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof register>>,
   TError,
@@ -953,13 +816,13 @@ export const getRegisterMutationOptions = <
   TContext
 > => {
   const mutationKey = ["register"];
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions, axios: axiosOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey }, axios: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof register>>,
@@ -967,7 +830,7 @@ export const getRegisterMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return register(data, requestOptions);
+    return register(data, axiosOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -977,9 +840,9 @@ export type RegisterMutationResult = NonNullable<
   Awaited<ReturnType<typeof register>>
 >;
 export type RegisterMutationBody = RegisterRequestDTO;
-export type RegisterMutationError = unknown;
+export type RegisterMutationError = AxiosError<unknown>;
 
-export const useRegister = <TError = unknown, TContext = unknown>(
+export const useRegister = <TError = AxiosError<unknown>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof register>>,
@@ -987,7 +850,7 @@ export const useRegister = <TError = unknown, TContext = unknown>(
       { data: RegisterRequestDTO },
       TContext
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -999,34 +862,15 @@ export const useRegister = <TError = unknown, TContext = unknown>(
   return useMutation(getRegisterMutationOptions(options), queryClient);
 };
 
-export type loginResponse200 = {
-  data: LoginResponseDTO;
-  status: 200;
-};
-
-export type loginResponseSuccess = loginResponse200 & {
-  headers: Headers;
-};
-export type loginResponse = loginResponseSuccess;
-
-export const getLoginUrl = () => {
-  return `/api/auth/login`;
-};
-
-export const login = async (
+export const login = (
   loginRequestDTO: LoginRequestDTO,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<loginResponse> => {
-  return customInstance<loginResponse>(getLoginUrl(), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(loginRequestDTO),
-  });
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<LoginResponseDTO>> => {
+  return axios.default.post(`/api/auth/login`, loginRequestDTO, options);
 };
 
 export const getLoginMutationOptions = <
-  TError = unknown,
+  TError = AxiosError<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1035,7 +879,7 @@ export const getLoginMutationOptions = <
     { data: LoginRequestDTO },
     TContext
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof login>>,
   TError,
@@ -1043,13 +887,13 @@ export const getLoginMutationOptions = <
   TContext
 > => {
   const mutationKey = ["login"];
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions, axios: axiosOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey }, axios: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof login>>,
@@ -1057,7 +901,7 @@ export const getLoginMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return login(data, requestOptions);
+    return login(data, axiosOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -1067,9 +911,9 @@ export type LoginMutationResult = NonNullable<
   Awaited<ReturnType<typeof login>>
 >;
 export type LoginMutationBody = LoginRequestDTO;
-export type LoginMutationError = unknown;
+export type LoginMutationError = AxiosError<unknown>;
 
-export const useLogin = <TError = unknown, TContext = unknown>(
+export const useLogin = <TError = AxiosError<unknown>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof login>>,
@@ -1077,7 +921,7 @@ export const useLogin = <TError = unknown, TContext = unknown>(
       { data: LoginRequestDTO },
       TContext
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -1089,27 +933,10 @@ export const useLogin = <TError = unknown, TContext = unknown>(
   return useMutation(getLoginMutationOptions(options), queryClient);
 };
 
-export type getAllAccountsResponse200 = {
-  data: AccountResponseDTO[];
-  status: 200;
-};
-
-export type getAllAccountsResponseSuccess = getAllAccountsResponse200 & {
-  headers: Headers;
-};
-export type getAllAccountsResponse = getAllAccountsResponseSuccess;
-
-export const getGetAllAccountsUrl = () => {
-  return `/api/account`;
-};
-
-export const getAllAccounts = async (
-  options?: Parameters<typeof customInstance>[1],
-): Promise<getAllAccountsResponse> => {
-  return customInstance<getAllAccountsResponse>(getGetAllAccountsUrl(), {
-    ...options,
-    method: "GET",
-  });
+export const getAllAccounts = (
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<AccountResponseDTO[]>> => {
+  return axios.default.get(`/api/account`, options);
 };
 
 export const getGetAllAccountsQueryKey = () => {
@@ -1118,20 +945,20 @@ export const getGetAllAccountsQueryKey = () => {
 
 export const getGetAllAccountsQueryOptions = <
   TData = Awaited<ReturnType<typeof getAllAccounts>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getAllAccounts>>, TError, TData>
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getGetAllAccountsQueryKey();
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getAllAccounts>>> = ({
     signal,
-  }) => getAllAccounts({ signal, ...requestOptions });
+  }) => getAllAccounts({ signal, ...axiosOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getAllAccounts>>,
@@ -1143,11 +970,11 @@ export const getGetAllAccountsQueryOptions = <
 export type GetAllAccountsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getAllAccounts>>
 >;
-export type GetAllAccountsQueryError = unknown;
+export type GetAllAccountsQueryError = AxiosError<unknown>;
 
 export function useGetAllAccounts<
   TData = Awaited<ReturnType<typeof getAllAccounts>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options: {
     query: Partial<
@@ -1161,7 +988,7 @@ export function useGetAllAccounts<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -1169,7 +996,7 @@ export function useGetAllAccounts<
 };
 export function useGetAllAccounts<
   TData = Awaited<ReturnType<typeof getAllAccounts>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
@@ -1183,7 +1010,7 @@ export function useGetAllAccounts<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1191,13 +1018,13 @@ export function useGetAllAccounts<
 };
 export function useGetAllAccounts<
   TData = Awaited<ReturnType<typeof getAllAccounts>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAllAccounts>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1206,13 +1033,13 @@ export function useGetAllAccounts<
 
 export function useGetAllAccounts<
   TData = Awaited<ReturnType<typeof getAllAccounts>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getAllAccounts>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1228,34 +1055,19 @@ export function useGetAllAccounts<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type createAccountResponse200 = {
-  data: AccountResponseDTO;
-  status: 200;
-};
-
-export type createAccountResponseSuccess = createAccountResponse200 & {
-  headers: Headers;
-};
-export type createAccountResponse = createAccountResponseSuccess;
-
-export const getCreateAccountUrl = () => {
-  return `/api/account`;
-};
-
-export const createAccount = async (
+export const createAccount = (
   createOrUpdateAccountRequestDTO: CreateOrUpdateAccountRequestDTO,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<createAccountResponse> => {
-  return customInstance<createAccountResponse>(getCreateAccountUrl(), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(createOrUpdateAccountRequestDTO),
-  });
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<AccountResponseDTO>> => {
+  return axios.default.post(
+    `/api/account`,
+    createOrUpdateAccountRequestDTO,
+    options,
+  );
 };
 
 export const getCreateAccountMutationOptions = <
-  TError = unknown,
+  TError = AxiosError<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1264,7 +1076,7 @@ export const getCreateAccountMutationOptions = <
     { data: CreateOrUpdateAccountRequestDTO },
     TContext
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof createAccount>>,
   TError,
@@ -1272,13 +1084,13 @@ export const getCreateAccountMutationOptions = <
   TContext
 > => {
   const mutationKey = ["createAccount"];
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions, axios: axiosOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey }, axios: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof createAccount>>,
@@ -1286,7 +1098,7 @@ export const getCreateAccountMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createAccount(data, requestOptions);
+    return createAccount(data, axiosOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -1296,9 +1108,12 @@ export type CreateAccountMutationResult = NonNullable<
   Awaited<ReturnType<typeof createAccount>>
 >;
 export type CreateAccountMutationBody = CreateOrUpdateAccountRequestDTO;
-export type CreateAccountMutationError = unknown;
+export type CreateAccountMutationError = AxiosError<unknown>;
 
-export const useCreateAccount = <TError = unknown, TContext = unknown>(
+export const useCreateAccount = <
+  TError = AxiosError<unknown>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createAccount>>,
@@ -1306,7 +1121,7 @@ export const useCreateAccount = <TError = unknown, TContext = unknown>(
       { data: CreateOrUpdateAccountRequestDTO },
       TContext
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -1318,26 +1133,11 @@ export const useCreateAccount = <TError = unknown, TContext = unknown>(
   return useMutation(getCreateAccountMutationOptions(options), queryClient);
 };
 
-export type healthCheckResponse200 = {
-  data: string;
-  status: 200;
-};
-
-export type healthCheckResponseSuccess = healthCheckResponse200 & {
-  headers: Headers;
-};
-export type healthCheckResponse = healthCheckResponseSuccess;
-
-export const getHealthCheckUrl = () => {
-  return `/healthCheck`;
-};
-
-export const healthCheck = async (
-  options?: Parameters<typeof customInstance>[1],
-): Promise<healthCheckResponse> => {
-  return customInstance<healthCheckResponse>(getHealthCheckUrl(), {
+export const healthCheck = (
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<string>> => {
+  return axios.default.get(`/healthCheck`, {
     ...options,
-    method: "GET",
   });
 };
 
@@ -1347,20 +1147,20 @@ export const getHealthCheckQueryKey = () => {
 
 export const getHealthCheckQueryOptions = <
   TData = Awaited<ReturnType<typeof healthCheck>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({
     signal,
-  }) => healthCheck({ signal, ...requestOptions });
+  }) => healthCheck({ signal, ...axiosOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof healthCheck>>,
@@ -1372,11 +1172,11 @@ export const getHealthCheckQueryOptions = <
 export type HealthCheckQueryResult = NonNullable<
   Awaited<ReturnType<typeof healthCheck>>
 >;
-export type HealthCheckQueryError = unknown;
+export type HealthCheckQueryError = AxiosError<unknown>;
 
 export function useHealthCheck<
   TData = Awaited<ReturnType<typeof healthCheck>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options: {
     query: Partial<
@@ -1390,7 +1190,7 @@ export function useHealthCheck<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -1398,7 +1198,7 @@ export function useHealthCheck<
 };
 export function useHealthCheck<
   TData = Awaited<ReturnType<typeof healthCheck>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
@@ -1412,7 +1212,7 @@ export function useHealthCheck<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1420,13 +1220,13 @@ export function useHealthCheck<
 };
 export function useHealthCheck<
   TData = Awaited<ReturnType<typeof healthCheck>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1435,13 +1235,13 @@ export function useHealthCheck<
 
 export function useHealthCheck<
   TData = Awaited<ReturnType<typeof healthCheck>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1457,27 +1257,10 @@ export function useHealthCheck<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type getProfileResponse200 = {
-  data: UserDTO;
-  status: 200;
-};
-
-export type getProfileResponseSuccess = getProfileResponse200 & {
-  headers: Headers;
-};
-export type getProfileResponse = getProfileResponseSuccess;
-
-export const getGetProfileUrl = () => {
-  return `/api/auth/profile`;
-};
-
-export const getProfile = async (
-  options?: Parameters<typeof customInstance>[1],
-): Promise<getProfileResponse> => {
-  return customInstance<getProfileResponse>(getGetProfileUrl(), {
-    ...options,
-    method: "GET",
-  });
+export const getProfile = (
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<UserDTO>> => {
+  return axios.default.get(`/api/auth/profile`, options);
 };
 
 export const getGetProfileQueryKey = () => {
@@ -1486,20 +1269,20 @@ export const getGetProfileQueryKey = () => {
 
 export const getGetProfileQueryOptions = <
   TData = Awaited<ReturnType<typeof getProfile>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>
   >;
-  request?: SecondParameter<typeof customInstance>;
+  axios?: AxiosRequestConfig;
 }) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getGetProfileQueryKey();
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfile>>> = ({
     signal,
-  }) => getProfile({ signal, ...requestOptions });
+  }) => getProfile({ signal, ...axiosOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getProfile>>,
@@ -1511,11 +1294,11 @@ export const getGetProfileQueryOptions = <
 export type GetProfileQueryResult = NonNullable<
   Awaited<ReturnType<typeof getProfile>>
 >;
-export type GetProfileQueryError = unknown;
+export type GetProfileQueryError = AxiosError<unknown>;
 
 export function useGetProfile<
   TData = Awaited<ReturnType<typeof getProfile>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options: {
     query: Partial<
@@ -1529,7 +1312,7 @@ export function useGetProfile<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -1537,7 +1320,7 @@ export function useGetProfile<
 };
 export function useGetProfile<
   TData = Awaited<ReturnType<typeof getProfile>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
@@ -1551,7 +1334,7 @@ export function useGetProfile<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1559,13 +1342,13 @@ export function useGetProfile<
 };
 export function useGetProfile<
   TData = Awaited<ReturnType<typeof getProfile>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1574,13 +1357,13 @@ export function useGetProfile<
 
 export function useGetProfile<
   TData = Awaited<ReturnType<typeof getProfile>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1596,32 +1379,11 @@ export function useGetProfile<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type getAccountsByOwnerIdResponse200 = {
-  data: AccountResponseDTO[];
-  status: 200;
-};
-
-export type getAccountsByOwnerIdResponseSuccess =
-  getAccountsByOwnerIdResponse200 & {
-    headers: Headers;
-  };
-export type getAccountsByOwnerIdResponse = getAccountsByOwnerIdResponseSuccess;
-
-export const getGetAccountsByOwnerIdUrl = (ownerId: number) => {
-  return `/api/account/ownerId/${ownerId}`;
-};
-
-export const getAccountsByOwnerId = async (
+export const getAccountsByOwnerId = (
   ownerId: number,
-  options?: Parameters<typeof customInstance>[1],
-): Promise<getAccountsByOwnerIdResponse> => {
-  return customInstance<getAccountsByOwnerIdResponse>(
-    getGetAccountsByOwnerIdUrl(ownerId),
-    {
-      ...options,
-      method: "GET",
-    },
-  );
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<AccountResponseDTO[]>> => {
+  return axios.default.get(`/api/account/ownerId/${ownerId}`, options);
 };
 
 export const getGetAccountsByOwnerIdQueryKey = (ownerId: number) => {
@@ -1630,7 +1392,7 @@ export const getGetAccountsByOwnerIdQueryKey = (ownerId: number) => {
 
 export const getGetAccountsByOwnerIdQueryOptions = <
   TData = Awaited<ReturnType<typeof getAccountsByOwnerId>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   ownerId: number,
   options?: {
@@ -1641,10 +1403,10 @@ export const getGetAccountsByOwnerIdQueryOptions = <
         TData
       >
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getGetAccountsByOwnerIdQueryKey(ownerId);
@@ -1652,7 +1414,7 @@ export const getGetAccountsByOwnerIdQueryOptions = <
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof getAccountsByOwnerId>>
   > = ({ signal }) =>
-    getAccountsByOwnerId(ownerId, { signal, ...requestOptions });
+    getAccountsByOwnerId(ownerId, { signal, ...axiosOptions });
 
   return {
     queryKey,
@@ -1669,11 +1431,11 @@ export const getGetAccountsByOwnerIdQueryOptions = <
 export type GetAccountsByOwnerIdQueryResult = NonNullable<
   Awaited<ReturnType<typeof getAccountsByOwnerId>>
 >;
-export type GetAccountsByOwnerIdQueryError = unknown;
+export type GetAccountsByOwnerIdQueryError = AxiosError<unknown>;
 
 export function useGetAccountsByOwnerId<
   TData = Awaited<ReturnType<typeof getAccountsByOwnerId>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   ownerId: number,
   options: {
@@ -1692,7 +1454,7 @@ export function useGetAccountsByOwnerId<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -1700,7 +1462,7 @@ export function useGetAccountsByOwnerId<
 };
 export function useGetAccountsByOwnerId<
   TData = Awaited<ReturnType<typeof getAccountsByOwnerId>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   ownerId: number,
   options?: {
@@ -1719,7 +1481,7 @@ export function useGetAccountsByOwnerId<
         >,
         "initialData"
       >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1727,7 +1489,7 @@ export function useGetAccountsByOwnerId<
 };
 export function useGetAccountsByOwnerId<
   TData = Awaited<ReturnType<typeof getAccountsByOwnerId>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   ownerId: number,
   options?: {
@@ -1738,7 +1500,7 @@ export function useGetAccountsByOwnerId<
         TData
       >
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1747,7 +1509,7 @@ export function useGetAccountsByOwnerId<
 
 export function useGetAccountsByOwnerId<
   TData = Awaited<ReturnType<typeof getAccountsByOwnerId>>,
-  TError = unknown,
+  TError = AxiosError<unknown>,
 >(
   ownerId: number,
   options?: {
@@ -1758,7 +1520,7 @@ export function useGetAccountsByOwnerId<
         TData
       >
     >;
-    request?: SecondParameter<typeof customInstance>;
+    axios?: AxiosRequestConfig;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {

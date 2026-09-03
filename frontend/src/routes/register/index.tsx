@@ -1,8 +1,19 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  useNavigate,
+  Link,
+  redirect,
+} from "@tanstack/react-router";
 import { useState } from "react";
 import { register, type RegisterRequestDTO } from "../../api/generated";
 
 export const Route = createFileRoute("/register/")({
+  beforeLoad: () => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      throw redirect({ to: "/dashboard" });
+    }
+  },
   component: RegisterPage,
 });
 
