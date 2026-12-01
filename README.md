@@ -104,21 +104,6 @@ More detailed local setup notes (in Slovak) are in [howToStart.md](howToStart.md
 └── start.sh / stop.sh
 ```
 
-## 🗺 Roadmap
-
-- [x] User registration & JWT login
-- [x] Account management & deposits
-- [x] Payment orders with status lifecycle
-- [x] Standing orders with scheduled execution
-- [x] React frontend with generated API client
-- [ ] Move secrets (JWT key, DB credentials) to environment config
-- [ ] Unit & integration tests
-- [ ] Global error handling and request validation
-- [ ] Transaction history & account statements
-- [ ] Database migrations (Flyway)
-- [ ] CI pipeline (GitHub Actions)
-- [ ] Deployment
-
 ---
 
 Built as a personal learning project.
