@@ -44,10 +44,8 @@ public class PaymentOrder {
     @Enumerated(EnumType.STRING)
     private PaymentOrderStatus status;
 
-    public void validateCanBeUpdated() {
-        if (this.status != PaymentOrderStatus.PENDING) {
-            throw new IllegalStateException("Only pending payment orders can be updated");
-        }
+    public boolean canBeUpdated() {
+        return this.status == PaymentOrderStatus.PENDING;
     }
 
     @Override

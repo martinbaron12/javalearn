@@ -52,4 +52,7 @@ public class StandingOrder {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private StandingOrderPeriod standingOrderPeriod;
+
+    @Column
+    private Long currentPaymentOrderId;
 }

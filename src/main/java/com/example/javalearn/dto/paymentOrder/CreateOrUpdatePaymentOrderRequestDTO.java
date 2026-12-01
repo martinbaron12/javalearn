@@ -1,4 +1,4 @@
-package com.example.javalearn.dto.PaymentOrder;
+package com.example.javalearn.dto.paymentOrder;
 
 import lombok.Builder;
 

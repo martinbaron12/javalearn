@@ -7,5 +7,7 @@ import java.math.BigDecimal;
 @Builder
 public record CreateOrUpdateAccountRequestDTO(
         Long ownerId,
-        BigDecimal balance
+        BigDecimal balance,
+        String accountName,
+        String accountNumber
 ) {}

@@ -1,15 +1,11 @@
 package com.example.javalearn.mapper;
 
-import com.example.javalearn.dto.PaymentOrder.CreateOrUpdatePaymentOrderRequestDTO;
-import com.example.javalearn.dto.PaymentOrder.PaymentOrderResponseDTO;
+import com.example.javalearn.dto.paymentOrder.CreateOrUpdatePaymentOrderRequestDTO;
+import com.example.javalearn.dto.paymentOrder.PaymentOrderResponseDTO;
 import com.example.javalearn.entity.Account;
 import com.example.javalearn.entity.PaymentOrder;
 import com.example.javalearn.enums.PaymentOrder.PaymentOrderStatus;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring", imports = {PaymentOrderStatus.class})
 public interface PaymentOrderMapper {

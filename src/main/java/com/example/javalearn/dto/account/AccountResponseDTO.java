@@ -8,5 +8,7 @@ import java.math.BigDecimal;
 public record AccountResponseDTO(
         Long id,
         Long ownerId,
-        BigDecimal balance
+        BigDecimal balance,
+        String accountName,
+        String accountNumber
 ) {}

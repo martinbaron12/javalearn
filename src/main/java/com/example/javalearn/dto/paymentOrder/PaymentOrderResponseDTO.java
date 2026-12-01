@@ -1,4 +1,4 @@
-package com.example.javalearn.dto.PaymentOrder;
+package com.example.javalearn.dto.paymentOrder;
 
 import com.example.javalearn.enums.PaymentOrder.PaymentOrderStatus;
 import lombok.Builder;

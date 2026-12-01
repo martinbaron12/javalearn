@@ -3,6 +3,8 @@ package com.example.javalearn.repository;
 import com.example.javalearn.entity.StandingOrder;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface StandingOrderRepository extends JpaRepository<StandingOrder, Long> {
+import java.util.List;
 
+public interface StandingOrderRepository extends JpaRepository<StandingOrder, Long> {
+    List<StandingOrder> findAllByFromAccountId(Long accountId);
 }

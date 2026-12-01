@@ -18,3 +18,25 @@ AXIOS_INSTANCE.interceptors.request.use(
     return Promise.reject(error);
   },
 );
+
+// Expirovaný / neplatný token -> odhlásiť a poslať na login
+AXIOS_INSTANCE.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url: string = error?.config?.url ?? "";
+    const hadToken = !!localStorage.getItem("token");
+
+    if (
+      hadToken &&
+      (status === 401 || status === 403) &&
+      !url.startsWith("/api/auth/login") &&
+      !url.startsWith("/api/auth/register")
+    ) {
+      localStorage.removeItem("token");
+      window.location.assign("/login");
+    }
+
+    return Promise.reject(error);
+  },
+);

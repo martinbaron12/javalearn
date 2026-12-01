@@ -1,11 +1,13 @@
 package com.example.javalearn.controller;
 
-import com.example.javalearn.dto.PaymentOrder.CreateOrUpdatePaymentOrderRequestDTO;
-import com.example.javalearn.dto.PaymentOrder.PaymentOrderResponseDTO;
+import com.example.javalearn.dto.paymentOrder.CreateOrUpdatePaymentOrderRequestDTO;
+import com.example.javalearn.dto.paymentOrder.PaymentOrderResponseDTO;
 import com.example.javalearn.service.paymentOrder.PaymentOrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/paymentOrder")
@@ -37,6 +39,11 @@ public class PaymentOrderController {
         PaymentOrderResponseDTO updatedPaymentOrder = paymentOrderService.updatePaymentOrder(id,
                 updatePaymentOrderRequestDTO);
         return ResponseEntity.ok(updatedPaymentOrder);
+    }
+
+    @GetMapping("account/{id}")
+    public ResponseEntity<List<PaymentOrderResponseDTO>> getPaymentOrdersByAccountId(@PathVariable Long id) {
+        return ResponseEntity.ok(paymentOrderService.getPaymentOrdersByAccountId(id));
     }
 
 }

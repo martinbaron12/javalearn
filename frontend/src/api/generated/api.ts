@@ -52,12 +52,65 @@ export interface PaymentOrderResponseDTO {
 export interface CreateOrUpdateAccountRequestDTO {
   ownerId?: number;
   balance?: number;
+  accountName?: string;
+  accountNumber?: string;
 }
 
 export interface AccountResponseDTO {
   id?: number;
   ownerId?: number;
   balance?: number;
+  accountName?: string;
+  accountNumber?: string;
+}
+
+export type CreateOrUpdateStandingOrderRequestDTOStandingOrderPeriod =
+  (typeof CreateOrUpdateStandingOrderRequestDTOStandingOrderPeriod)[keyof typeof CreateOrUpdateStandingOrderRequestDTOStandingOrderPeriod];
+
+export const CreateOrUpdateStandingOrderRequestDTOStandingOrderPeriod = {
+  TEN_SEC: "TEN_SEC",
+  THIRTY_SEC: "THIRTY_SEC",
+  MIN: "MIN",
+} as const;
+
+export interface CreateOrUpdateStandingOrderRequestDTO {
+  fromAccountId?: number;
+  toAccountId?: number;
+  fromDate?: string;
+  toDate?: string;
+  amount?: number;
+  standingOrderPeriod?: CreateOrUpdateStandingOrderRequestDTOStandingOrderPeriod;
+}
+
+export type StandingOrderResponseDTOStatus =
+  (typeof StandingOrderResponseDTOStatus)[keyof typeof StandingOrderResponseDTOStatus];
+
+export const StandingOrderResponseDTOStatus = {
+  ACTIVE: "ACTIVE",
+  SUSPENDED: "SUSPENDED",
+  COMPLETED: "COMPLETED",
+  CANCELLED: "CANCELLED",
+} as const;
+
+export type StandingOrderResponseDTOStandingOrderPeriod =
+  (typeof StandingOrderResponseDTOStandingOrderPeriod)[keyof typeof StandingOrderResponseDTOStandingOrderPeriod];
+
+export const StandingOrderResponseDTOStandingOrderPeriod = {
+  TEN_SEC: "TEN_SEC",
+  THIRTY_SEC: "THIRTY_SEC",
+  MIN: "MIN",
+} as const;
+
+export interface StandingOrderResponseDTO {
+  id?: number;
+  fromAccountId?: number;
+  toAccountId?: number;
+  createdTimestamp?: string;
+  fromDate?: string;
+  toDate?: string;
+  amount?: number;
+  status?: StandingOrderResponseDTOStatus;
+  standingOrderPeriod?: StandingOrderResponseDTOStandingOrderPeriod;
 }
 
 export interface RegisterRequestDTO {
@@ -685,6 +738,85 @@ export const useDeleteAccountById = <TError = unknown, TContext = unknown>(
   return useMutation(getDeleteAccountByIdMutationOptions(options), queryClient);
 };
 
+export const createStandingOrder = (
+  createOrUpdateStandingOrderRequestDTO: CreateOrUpdateStandingOrderRequestDTO,
+  signal?: AbortSignal,
+) => {
+  return AXIOS_INSTANCE<StandingOrderResponseDTO>({
+    url: `/api/standingOrder`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: createOrUpdateStandingOrderRequestDTO,
+    signal,
+  });
+};
+
+export const getCreateStandingOrderMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createStandingOrder>>,
+    TError,
+    { data: CreateOrUpdateStandingOrderRequestDTO },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createStandingOrder>>,
+  TError,
+  { data: CreateOrUpdateStandingOrderRequestDTO },
+  TContext
+> => {
+  const mutationKey = ["createStandingOrder"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createStandingOrder>>,
+    { data: CreateOrUpdateStandingOrderRequestDTO }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createStandingOrder(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateStandingOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createStandingOrder>>
+>;
+export type CreateStandingOrderMutationBody =
+  CreateOrUpdateStandingOrderRequestDTO;
+export type CreateStandingOrderMutationError = unknown;
+
+export const useCreateStandingOrder = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createStandingOrder>>,
+      TError,
+      { data: CreateOrUpdateStandingOrderRequestDTO },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createStandingOrder>>,
+  TError,
+  { data: CreateOrUpdateStandingOrderRequestDTO },
+  TContext
+> => {
+  return useMutation(
+    getCreateStandingOrderMutationOptions(options),
+    queryClient,
+  );
+};
+
 export const createPaymentOrder = (
   createOrUpdatePaymentOrderRequestDTO: CreateOrUpdatePaymentOrderRequestDTO,
   signal?: AbortSignal,
@@ -1214,6 +1346,316 @@ export function useHealthCheck<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getStandingOrderByAccountId = (
+  id: number,
+  signal?: AbortSignal,
+) => {
+  return AXIOS_INSTANCE<StandingOrderResponseDTO[]>({
+    url: `/api/standingOrder/account/${id}`,
+    method: "GET",
+    signal,
+  });
+};
+
+export const getGetStandingOrderByAccountIdQueryKey = (id: number) => {
+  return [`/api/standingOrder/account/${id}`] as const;
+};
+
+export const getGetStandingOrderByAccountIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+        TError,
+        TData
+      >
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStandingOrderByAccountIdQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStandingOrderByAccountId>>
+  > = ({ signal }) => getStandingOrderByAccountId(id, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetStandingOrderByAccountIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStandingOrderByAccountId>>
+>;
+export type GetStandingOrderByAccountIdQueryError = unknown;
+
+export function useGetStandingOrderByAccountId<
+  TData = Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+          TError,
+          Awaited<ReturnType<typeof getStandingOrderByAccountId>>
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetStandingOrderByAccountId<
+  TData = Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+          TError,
+          Awaited<ReturnType<typeof getStandingOrderByAccountId>>
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetStandingOrderByAccountId<
+  TData = Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetStandingOrderByAccountId<
+  TData = Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getStandingOrderByAccountId>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetStandingOrderByAccountIdQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getPaymentOrdersByAccountId = (
+  id: number,
+  signal?: AbortSignal,
+) => {
+  return AXIOS_INSTANCE<PaymentOrderResponseDTO[]>({
+    url: `/api/paymentOrder/account/${id}`,
+    method: "GET",
+    signal,
+  });
+};
+
+export const getGetPaymentOrdersByAccountIdQueryKey = (id: number) => {
+  return [`/api/paymentOrder/account/${id}`] as const;
+};
+
+export const getGetPaymentOrdersByAccountIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+        TError,
+        TData
+      >
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetPaymentOrdersByAccountIdQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>
+  > = ({ signal }) => getPaymentOrdersByAccountId(id, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPaymentOrdersByAccountIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>
+>;
+export type GetPaymentOrdersByAccountIdQueryError = unknown;
+
+export function useGetPaymentOrdersByAccountId<
+  TData = Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+          TError,
+          Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPaymentOrdersByAccountId<
+  TData = Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+          TError,
+          Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPaymentOrdersByAccountId<
+  TData = Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetPaymentOrdersByAccountId<
+  TData = Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPaymentOrdersByAccountId>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetPaymentOrdersByAccountIdQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

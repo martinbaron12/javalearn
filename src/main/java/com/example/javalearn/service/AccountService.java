@@ -53,16 +53,13 @@ public class AccountService {
     }
 
     @Transactional
-    public AccountResponseDTO updateAccount(Long accountId, CreateOrUpdateAccountRequestDTO createAccountRequestDTO) {
+    public AccountResponseDTO updateAccount(Long accountId, CreateOrUpdateAccountRequestDTO updateAccountRequestDTO) {
         if (!accountRepository.existsById(accountId)) {
             throw new RuntimeException("Account not found");
         }
-        User owner = userService.getUserById(createAccountRequestDTO.ownerId());
-        Account account = Account.builder()
-                .id(accountId)
-                .balance(createAccountRequestDTO.balance())
-                .owner(owner)
-                .build();
+        Account account = getAccountEntityByAccountId(accountId);
+        accountMapper.updateAccountFromDTO(updateAccountRequestDTO, account);
+
         Account updatedAccount = accountRepository.save(account);
         return accountMapper.toAccountResponseDTO(updatedAccount);
     }

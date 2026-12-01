@@ -13,8 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as RegisterIndexRouteImport } from './routes/register/index'
+import { Route as AuthAccountsIndexRouteImport } from './routes/_auth/accounts/index'
 import { Route as AuthDashboardIndexRouteImport } from './routes/_auth/dashboard/index'
 import { Route as AuthLogoutIndexRouteImport } from './routes/_auth/logout/index'
+import { Route as AuthPaymentsIndexRouteImport } from './routes/_auth/payments/index'
+import { Route as AuthStandingOrdersIndexRouteImport } from './routes/_auth/standing-orders/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,6 +38,11 @@ const RegisterIndexRoute = RegisterIndexRouteImport.update({
   path: '/register/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthAccountsIndexRoute = AuthAccountsIndexRouteImport.update({
+  id: '/accounts/',
+  path: '/accounts/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthDashboardIndexRoute = AuthDashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
@@ -45,20 +53,36 @@ const AuthLogoutIndexRoute = AuthLogoutIndexRouteImport.update({
   path: '/logout/',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthPaymentsIndexRoute = AuthPaymentsIndexRouteImport.update({
+  id: '/payments/',
+  path: '/payments/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthStandingOrdersIndexRoute = AuthStandingOrdersIndexRouteImport.update({
+  id: '/standing-orders/',
+  path: '/standing-orders/',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login/': typeof LoginIndexRoute
   '/register/': typeof RegisterIndexRoute
+  '/accounts/': typeof AuthAccountsIndexRoute
   '/dashboard/': typeof AuthDashboardIndexRoute
   '/logout/': typeof AuthLogoutIndexRoute
+  '/payments/': typeof AuthPaymentsIndexRoute
+  '/standing-orders/': typeof AuthStandingOrdersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginIndexRoute
   '/register': typeof RegisterIndexRoute
+  '/accounts': typeof AuthAccountsIndexRoute
   '/dashboard': typeof AuthDashboardIndexRoute
   '/logout': typeof AuthLogoutIndexRoute
+  '/payments': typeof AuthPaymentsIndexRoute
+  '/standing-orders': typeof AuthStandingOrdersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -66,22 +90,44 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/login/': typeof LoginIndexRoute
   '/register/': typeof RegisterIndexRoute
+  '/_auth/accounts/': typeof AuthAccountsIndexRoute
   '/_auth/dashboard/': typeof AuthDashboardIndexRoute
   '/_auth/logout/': typeof AuthLogoutIndexRoute
+  '/_auth/payments/': typeof AuthPaymentsIndexRoute
+  '/_auth/standing-orders/': typeof AuthStandingOrdersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login/' | '/register/' | '/dashboard/' | '/logout/'
+  fullPaths:
+    | '/'
+    | '/login/'
+    | '/register/'
+    | '/accounts/'
+    | '/dashboard/'
+    | '/logout/'
+    | '/payments/'
+    | '/standing-orders/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/register' | '/dashboard' | '/logout'
+  to:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/accounts'
+    | '/dashboard'
+    | '/logout'
+    | '/payments'
+    | '/standing-orders'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/login/'
     | '/register/'
+    | '/_auth/accounts/'
     | '/_auth/dashboard/'
     | '/_auth/logout/'
+    | '/_auth/payments/'
+    | '/_auth/standing-orders/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -121,6 +167,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/accounts/': {
+      id: '/_auth/accounts/'
+      path: '/accounts'
+      fullPath: '/accounts/'
+      preLoaderRoute: typeof AuthAccountsIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/dashboard/': {
       id: '/_auth/dashboard/'
       path: '/dashboard'
@@ -135,17 +188,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLogoutIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/payments/': {
+      id: '/_auth/payments/'
+      path: '/payments'
+      fullPath: '/payments/'
+      preLoaderRoute: typeof AuthPaymentsIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/standing-orders/': {
+      id: '/_auth/standing-orders/'
+      path: '/standing-orders'
+      fullPath: '/standing-orders/'
+      preLoaderRoute: typeof AuthStandingOrdersIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
 interface AuthRouteChildren {
+  AuthAccountsIndexRoute: typeof AuthAccountsIndexRoute
   AuthDashboardIndexRoute: typeof AuthDashboardIndexRoute
   AuthLogoutIndexRoute: typeof AuthLogoutIndexRoute
+  AuthPaymentsIndexRoute: typeof AuthPaymentsIndexRoute
+  AuthStandingOrdersIndexRoute: typeof AuthStandingOrdersIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAccountsIndexRoute: AuthAccountsIndexRoute,
   AuthDashboardIndexRoute: AuthDashboardIndexRoute,
   AuthLogoutIndexRoute: AuthLogoutIndexRoute,
+  AuthPaymentsIndexRoute: AuthPaymentsIndexRoute,
+  AuthStandingOrdersIndexRoute: AuthStandingOrdersIndexRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

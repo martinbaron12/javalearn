@@ -1,7 +1,7 @@
 package com.example.javalearn.service.paymentOrder;
 
-import com.example.javalearn.dto.PaymentOrder.CreateOrUpdatePaymentOrderRequestDTO;
-import com.example.javalearn.dto.PaymentOrder.PaymentOrderResponseDTO;
+import com.example.javalearn.dto.paymentOrder.CreateOrUpdatePaymentOrderRequestDTO;
+import com.example.javalearn.dto.paymentOrder.PaymentOrderResponseDTO;
 import com.example.javalearn.entity.Account;
 import com.example.javalearn.entity.PaymentOrder;
 import com.example.javalearn.enums.PaymentOrder.PaymentOrderStatus;
@@ -37,6 +37,13 @@ public class PaymentOrderService {
                 .orElseThrow(() -> new RuntimeException("Payment order not found"));
     }
 
+    public List<PaymentOrderResponseDTO> getPaymentOrdersByAccountId(Long accountId) {
+        return paymentOrderRepository.findAllByAccountId(accountId)
+                .stream()
+                .map(paymentOrderMapper::toPaymentOrderResponseDTO)
+                .toList();
+    }
+
     @Transactional
     public PaymentOrderResponseDTO createPaymentOrder(CreateOrUpdatePaymentOrderRequestDTO createPaymentOrderRequestDTO) {
         Account fromAccount = accountService.getAccountEntityByAccountId(createPaymentOrderRequestDTO.fromAccountId());
@@ -52,14 +59,13 @@ public class PaymentOrderService {
     @Scheduled(fixedDelay = 10000)
     public void processScheduledPaymentOrders() {
         LocalDate today = LocalDate.now();
-        log.info("Processing Payment Orders for today: {}", today);
+
         List<PaymentOrder> dueOrders =
                 paymentOrderRepository.findByStatusAndValueDateLessThanEqual(PaymentOrderStatus.PENDING, today);
 
         for (PaymentOrder order : dueOrders) {
             try {
                 paymentOrderProcessor.executePaymentTransaction(order);
-                log.info("Payment order process completed");
             } catch (Exception e) {
                 log.error("Failed to process payment order ID: {}. Reason: {}", order.getId(), e.getMessage());
             }
@@ -78,10 +84,16 @@ public class PaymentOrderService {
     public PaymentOrderResponseDTO updatePaymentOrder(Long id, CreateOrUpdatePaymentOrderRequestDTO dto) {
         PaymentOrder order = getByIdInternal(id);
 
-        order.validateCanBeUpdated();
+        boolean paymentOrderCanBeUpdated = order.canBeUpdated();
+
+        if (!paymentOrderCanBeUpdated) {
+            throw new RuntimeException("Payment order can not be updated");
+        }
 
         paymentOrderMapper.updatePaymentOrderFromRequest(dto, order);
-        
+
+        // Mapper ignores fromAccount/toAccount – load the entities by id here.
+        // (Could be done in the mapper via @Mapper(uses = AccountService.class).)
         if (dto.fromAccountId() != null) {
             order.setFromAccount(accountService.getAccountEntityByAccountId(dto.fromAccountId()));
         }
